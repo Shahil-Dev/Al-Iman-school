@@ -146,7 +146,7 @@ export const Navbar = memo(function Navbar({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [language, setLanguage] = useState<"BN" | "EN">("EN");
-  const timeoutRef = useRef<NodeJS.Timeout>();
+const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const reduceMotion = useReducedMotion();
 

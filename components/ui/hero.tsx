@@ -24,13 +24,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  useState,
-  useEffect,
-  useRef,
-  useCallback,
-  memo,
-} from "react";
+import { useState, useEffect, useRef, useCallback, memo } from "react";
 
 // ============ Types ============
 interface SlideStats {
@@ -143,16 +137,16 @@ const MouseTrackingGradient = memo(() => {
       mouseX.set(e.clientX - rect.left - rect.width / 2);
       mouseY.set(e.clientY - rect.top - rect.height / 2);
     },
-    [mouseX, mouseY, reduceMotion]
+    [mouseX, mouseY, reduceMotion],
   );
 
   const gradientX = useTransform(springX, (x) => x ?? 0);
   const gradientY = useTransform(springY, (y) => y ?? 0);
 
-  const gradientBackground = useTransform(
+  const background = useTransform(
     [gradientX, gradientY],
-    ([x, y]: [number, number]) =>
-      `radial-gradient(circle 700px at calc(50% + ${x}px) calc(50% + ${y}px), rgba(16,185,129,0.25) 0%, transparent 70%)`
+    ([latestX, latestY]) =>
+      `radial-gradient(circle at ${latestX}px ${latestY}px, rgba(16, 185, 129, 0.15), transparent 80%)`,
   );
 
   return (
@@ -165,17 +159,17 @@ const MouseTrackingGradient = memo(() => {
       <motion.div
         className="absolute inset-0"
         style={{
-          background: gradientBackground,
+          background: background,
         }}
       />
-      <div 
+      <div
         className="absolute inset-0 opacity-[0.03]"
         style={{
           backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-          backgroundSize: '60px 60px',
+          backgroundSize: "60px 60px",
         }}
       />
-      <div 
+      <div
         className="absolute inset-0 opacity-[0.02] mix-blend-overlay"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
@@ -190,7 +184,12 @@ const MouseTrackingGradient = memo(() => {
           />
           <motion.div
             animate={{ y: [0, -30, 0], opacity: [0.2, 0.5, 0.2] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+            transition={{
+              duration: 5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1,
+            }}
             className="absolute top-1/3 right-1/3 w-3 h-3 rounded-full bg-emerald-400/20 blur-sm"
           />
         </>
@@ -201,36 +200,35 @@ const MouseTrackingGradient = memo(() => {
 
 MouseTrackingGradient.displayName = "MouseTrackingGradient";
 
-const SlideContent = memo(({ 
-  slide,
-}: { 
-  slide: Slide;
-  slideIndex: number;
-}) => {
+const SlideContent = memo(({ slide }: { slide: Slide; slideIndex: number }) => {
   const reduceMotion = useReducedMotion();
-  
+
   if (slide.type === "brand") {
     return (
       <div className="flex flex-col items-center justify-center text-center">
         <motion.div
           initial={reduceMotion ? { opacity: 0 } : { scale: 0.85, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ 
-            delay: 0.2, 
-            duration: 1, 
+          transition={{
+            delay: 0.2,
+            duration: 1,
             type: "spring",
-            ...SPRING_CONFIG 
+            ...SPRING_CONFIG,
           }}
           className="relative flex flex-col items-center"
         >
           <motion.div
-            animate={reduceMotion ? {} : { 
-              boxShadow: [
-                "0 0 40px rgba(16,185,129,0.2)",
-                "0 0 80px rgba(16,185,129,0.4)",
-                "0 0 40px rgba(16,185,129,0.2)",
-              ]
-            }}
+            animate={
+              reduceMotion
+                ? {}
+                : {
+                    boxShadow: [
+                      "0 0 40px rgba(16,185,129,0.2)",
+                      "0 0 80px rgba(16,185,129,0.4)",
+                      "0 0 40px rgba(16,185,129,0.2)",
+                    ],
+                  }
+            }
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
             className="relative w-28 h-28 md:w-40 md:h-40 lg:w-48 lg:h-48 rounded-full p-2 bg-white/10 backdrop-blur-md border border-white/20 mb-6 md:mb-8 overflow-hidden"
           >
@@ -245,16 +243,20 @@ const SlideContent = memo(({
             <div className="absolute inset-0 rounded-full ring-2 ring-emerald-500/30" />
             <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-emerald-500/20 to-transparent animate-spin-slow" />
           </motion.div>
-          
+
           <motion.h1
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              delay: 0.35,
+              duration: 0.8,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             className="font-space text-3xl md:text-5xl lg:text-7xl font-bold text-white tracking-tight leading-tight"
           >
             Al-Iman School & College
           </motion.h1>
-          
+
           <motion.p
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -264,19 +266,26 @@ const SlideContent = memo(({
             <Sparkles size={18} className="animate-pulse" />
             {slide.subTagline}
           </motion.p>
-          
+
           <motion.div
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.65, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              delay: 0.65,
+              duration: 0.8,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             className="mt-8 md:mt-10 flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
           >
             <Link
               href="/admissions"
               className="group flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-8 py-4 rounded-full transition-all shadow-lg shadow-emerald-900/40 text-sm md:text-base hover:shadow-emerald-800/50 hover:scale-105"
             >
-              Apply for Admission 
-              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+              Apply for Admission
+              <ArrowRight
+                size={16}
+                className="group-hover:translate-x-1 transition-transform"
+              />
             </Link>
             <Link
               href="/About"
@@ -329,7 +338,10 @@ const SlideContent = memo(({
               className="group inline-flex items-center justify-center gap-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-8 py-4 rounded-full transition-all shadow-lg shadow-emerald-900/50 text-sm md:text-base hover:shadow-emerald-800/50 hover:scale-105"
             >
               {slide.ctaText}
-              <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+              <ArrowRight
+                size={18}
+                className="group-hover:translate-x-1 transition-transform"
+              />
             </Link>
           )}
           {slide.secondaryCtaLink && (
@@ -380,7 +392,7 @@ export default function SchoolHero() {
 
   const startTimer = useCallback(() => {
     if (intervalRef.current) clearInterval(intervalRef.current);
-    
+
     if (!isPaused && !reduceMotion) {
       intervalRef.current = setInterval(() => {
         setDirection(1);
@@ -434,7 +446,7 @@ export default function SchoolHero() {
   const currentSlide = slides[current];
 
   return (
-    <section 
+    <section
       className="relative min-h-screen lg:min-h-[94vh] w-full overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -458,9 +470,9 @@ export default function SchoolHero() {
                 <motion.div
                   initial={reduceMotion ? { scale: 1 } : { scale: 1.15 }}
                   animate={{ scale: 1 }}
-                  transition={{ 
-                    duration: reduceMotion ? 0 : 7, 
-                    ease: "easeOut" 
+                  transition={{
+                    duration: reduceMotion ? 0 : 7,
+                    ease: "easeOut",
                   }}
                   className="absolute inset-0"
                 >
@@ -488,9 +500,9 @@ export default function SchoolHero() {
               initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -50 }}
-              transition={{ 
-                duration: reduceMotion ? 0 : 0.8, 
-                ease: [0.22, 1, 0.36, 1] 
+              transition={{
+                duration: reduceMotion ? 0 : 0.8,
+                ease: [0.22, 1, 0.36, 1],
               }}
               className="w-full px-6 md:px-12 lg:px-24"
             >
@@ -521,8 +533,12 @@ export default function SchoolHero() {
 
         {/* Slide Counter */}
         <div className="absolute top-28 right-8 z-20 hidden md:flex items-center gap-2 text-white/60">
-          <span className="text-2xl font-bold text-white">{String(current + 1).padStart(2, '0')}</span>
-          <span className="text-sm">/ {String(slides.length).padStart(2, '0')}</span>
+          <span className="text-2xl font-bold text-white">
+            {String(current + 1).padStart(2, "0")}
+          </span>
+          <span className="text-sm">
+            / {String(slides.length).padStart(2, "0")}
+          </span>
         </div>
 
         {/* Top Progress Line */}
